@@ -1,0 +1,53 @@
+---
+title: "Fraud Detection with Multi-Scale Cyclical Time Features"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fraud Detection with Multi-Scale Cyclical Time Features}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+library(circfraud)
+library(dplyr)
+library(recipes)
+library(parsnip)
+library(workflows)
+library(yardstick)
+
+data("fraud_transactions", package = "circfraud")
+
+# Profile daily, weekly, and monthly consistency
+profiles_day <- profile_user_clock(fraud_transactions, user_id, timestamp, cycle = "day")
+profiles_wk  <- profile_user_clock(fraud_transactions, user_id, timestamp, cycle = "week")
+profiles_mo  <- profile_user_clock(fraud_transactions, user_id, timestamp, cycle = "month")
+print(profiles_day)
+```
+
+```{r plot, fig.width=6, fig.height=5}
+plot_cyclical_clock(fraud_transactions, timestamp, cycle = "day")
+plot_cyclical_clock(fraud_transactions, timestamp, cycle = "week")
+```
+
+```{r model}
+model_df <- fraud_transactions |>
+  left_join(profiles_day |> select(user_id, mean_pos, concentration_rho), by = "user_id") |>
+  mutate(
+    h = lubridate::hour(timestamp) + lubridate::minute(timestamp) / 60,
+    dist_mean = angular_hour_diff(h, mean_pos),
+    is_fraud = factor(ifelse(is_fraud, "yes", "no"), levels = c("yes", "no"))
+  )
+
+# Engineer day, week, and month cyclical features in tidymodels
+rec <- recipe(is_fraud ~ timestamp + amount + concentration_rho + dist_mean, data = model_df) |>
+  step_cyclical_time(timestamp, cycles = c("day", "week", "month"))
+
+wf <- workflow() |>
+  add_recipe(rec) |>
+  add_model(rand_forest(trees = 100, mode = "classification") |> set_engine("ranger", seed = 123))
+
+fit_mod <- fit(wf, data = model_df)
+predict(fit_mod, model_df, type = "prob") |>
+  bind_cols(model_df) |>
+  roc_auc(truth = is_fraud, .pred_yes)
+```

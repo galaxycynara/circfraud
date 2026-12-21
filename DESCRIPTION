@@ -1,0 +1,31 @@
+Package: circfraud
+Title: Cyclical Time Projections and Statistics for Fraud Analysis
+Version: 0.0.0.9000
+Authors@R: 
+    person("Alex", "Karman", , "alexkarman@hotmail.com", role = c("aut", "cre"))
+Description: Projects timestamps onto 24-hour, weekly, and monthly unit circles, computes circular behavioral consistency metrics, and provides tidymodels recipe steps for fraud detection.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Imports: 
+    circular,
+    dplyr,
+    ggplot2,
+    lubridate,
+    recipes,
+    rlang,
+    tibble
+Suggests: 
+    knitr,
+    parsnip,
+    ranger,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    workflows,
+    yardstick
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+Depends: 
+    R (>= 3.5)
+LazyData: true
