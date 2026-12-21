@@ -29,5 +29,5 @@ VignetteBuilder: knitr
 Depends: 
     R (>= 3.5)
 LazyData: true
-URL: https://github.com/galaxycynara/circfraud
+URL: https://github.com/galaxycynara/circfraud, https://galaxycynara.github.io/circfraud/
 BugReports: https://github.com/galaxycynara/circfraud/issues
